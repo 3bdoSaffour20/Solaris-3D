@@ -37,19 +37,24 @@ export class SolarSystem {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.container.appendChild(this.renderer.domElement);
 
     window.addEventListener("resize", () => this._onResize());
   }
 
   _initLights() {
-    this.ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+    // Ambient fill — keeps the far side of planets from going fully black.
+    this.ambientLight = new THREE.AmbientLight(0x404040, 0.15);
     this.scene.add(this.ambientLight);
 
-    // Subtle fill light so planets' night sides aren't completely black.
-    this.fillLight = new THREE.HemisphereLight(0x00d4ff, 0x404040, 0.35);
+    // Key light — the Sun itself (defined in Sun.js, travels with the Sun group).
+    // Ambient + hemisphere fill keep the scene from going fully black.
+    this.fillLight = new THREE.HemisphereLight(0x00d4ff, 0x404040, 0.25);
     this.fillLight.position.set(0, 50, 0);
     this.scene.add(this.fillLight);
   }

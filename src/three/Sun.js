@@ -16,12 +16,13 @@ export class Sun {
     const material = new THREE.MeshStandardMaterial({
       color: 0xffcc00,
       emissive: 0xffaa00,
-      emissiveIntensity: 2,
+      emissiveIntensity: 4,
       roughness: 0.4,
       metalness: 0.1,
     });
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.userData = { type: "sun", id: "sun", name: "Sun" };
+    this.mesh.castShadow = true;
     this.group.add(this.mesh);
 
     // Apply surface texture via TextureLoader (falls back to a generated data texture)
@@ -37,9 +38,14 @@ export class Sun {
     this.glow = new THREE.Mesh(glowGeometry, glowMaterial);
     this.group.add(this.glow);
 
-    // Point light at the Sun
-    this.light = new THREE.PointLight(0xffcc00, 3, 500);
+    // Point light at the Sun — decay 0 keeps illumination steady across the
+    // stylized system so every planet gets a visible day side.
+    this.light = new THREE.PointLight(0xffcc00, 400, 0, 0);
     this.light.position.set(0, 0, 0);
+    this.light.castShadow = true;
+    this.light.shadow.mapSize.set(2048, 2048);
+    this.light.shadow.bias = -0.0001;
+    this.light.shadow.normalBias = 0.02;
     this.group.add(this.light);
 
     this.time = 0;

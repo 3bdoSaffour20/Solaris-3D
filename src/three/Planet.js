@@ -61,6 +61,8 @@ export class Planet {
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.userData = { type: "planet", id: this.data.id, name: this.data.name };
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
 
     // Apply surface texture via TextureLoader (falls back to a generated data texture)
     this._loadPlanetTexture(mesh);
