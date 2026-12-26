@@ -158,7 +158,13 @@ class App {
         }
       }
       if (hit) {
-        this.selectPlanet(hit);
+        // If a moon was hit, resolve to its parent planet for selection.
+        const hitObj = intersects[0].object;
+        let hitId = hitObj.userData?.id;
+        if (hitId && hitId.includes("-")) {
+          hitId = hitId.split("-")[0];
+        }
+        this.selectPlanet(hitId);
       }
     }
   }

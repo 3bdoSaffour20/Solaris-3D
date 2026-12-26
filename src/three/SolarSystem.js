@@ -45,8 +45,13 @@ export class SolarSystem {
   }
 
   _initLights() {
-    this.ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+    this.ambientLight = new THREE.AmbientLight(0x404040, 0.5);
     this.scene.add(this.ambientLight);
+
+    // Subtle fill light so planets' night sides aren't completely black.
+    this.fillLight = new THREE.HemisphereLight(0x00d4ff, 0x404040, 0.35);
+    this.fillLight.position.set(0, 50, 0);
+    this.scene.add(this.fillLight);
   }
 
   _initBodies() {
@@ -89,56 +94,47 @@ export class SolarSystem {
   }
 
   _initLabels() {
-    this.labelCanvas = document.createElement("canvas");
-    this.labelCanvas.width = 512;
-    this.labelCanvas.height = 128;
-    this.labelCtx = this.labelCanvas.getContext("2d");
-    this.labelTexture = new THREE.CanvasTexture(this.labelCanvas);
     this.labelSprites = {};
 
     PLANET_DATA.forEach((data) => {
       if (data.id === "sun") return;
-      const spriteMaterial = new THREE.SpriteMaterial({ map: this.labelTexture, transparent: true });
-      const sprite = new THREE.Sprite(spriteMaterial);
-      sprite.scale.set(24, 6, 1);
-      sprite.visible = this.showLabels;
-      sprite.userData = { id: data.id };
-      this.scene.add(sprite);
-      this.labelSprites[data.id] = sprite;
-    });
-  }
 
-  _drawLabels() {
-    const ctx = this.labelCtx;
-    ctx.clearRect(0, 0, this.labelCanvas.width, this.labelCanvas.height);
-    // We draw per-label when updating visibility; here just keep texture fresh
-    this.labelTexture.needsUpdate = true;
-  }
-
-  _updateLabels() {
-    PLANET_DATA.forEach((data) => {
-      if (data.id === "sun") return;
-      const sprite = this.labelSprites[data.id];
-      const planet = this.planets[data.id];
-      if (!sprite || !planet) return;
-
-      // Draw text onto canvas per planet
-      const ctx = this.labelCtx;
-      ctx.clearRect(0, 0, this.labelCanvas.width, this.labelCanvas.height);
+      // Each label gets its own canvas texture so they show different names.
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d");
       ctx.font = "bold 24px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#00d4ff";
       ctx.shadowColor = "#000";
       ctx.shadowBlur = 6;
-      ctx.fillText(data.name, this.labelCanvas.width / 2, this.labelCanvas.height / 2);
+      ctx.fillText(data.name, canvas.width / 2, canvas.height / 2);
       ctx.shadowBlur = 0;
-      this.labelTexture.needsUpdate = true;
+
+      const texture = new THREE.CanvasTexture(canvas);
+      const spriteMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true });
+      const sprite = new THREE.Sprite(spriteMaterial);
+      sprite.scale.set(24, 6, 1);
+      sprite.visible = this.showLabels;
+      sprite.userData = { id: data.id };
+      this.scene.add(sprite);
+      this.labelSprites[data.id] = { sprite, texture };
+    });
+  }
+
+  _updateLabels() {
+    PLANET_DATA.forEach((data) => {
+      if (data.id === "sun") return;
+      const entry = this.labelSprites[data.id];
+      const planet = this.planets[data.id];
+      if (!entry || !planet) return;
 
       const pos = planet.group.position.clone();
       pos.y += data.size + 4;
-      sprite.position.copy(pos);
-      sprite.visible = this.showLabels;
+      entry.sprite.position.copy(pos);
+      entry.sprite.visible = this.showLabels;
     });
   }
 
@@ -208,10 +204,10 @@ export class SolarSystem {
       l.geometry.dispose();
       l.material.dispose();
     });
-    Object.values(this.labelSprites).forEach((s) => {
-      s.material.dispose();
+    Object.values(this.labelSprites).forEach((entry) => {
+      entry.sprite.material.dispose();
+      entry.texture.dispose();
     });
-    this.labelTexture.dispose();
     this.renderer.dispose();
     window.removeEventListener("resize", () => this._onResize());
   }

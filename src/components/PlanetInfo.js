@@ -140,6 +140,19 @@ export class PlanetInfo {
           ${d.facts.map((f) => `<li>${f}</li>`).join("")}
         </ul>
       </div>
+      ${this.educationMode ? this._buildEducationHtml(d) : ""}
+    `;
+  }
+
+  _buildEducationHtml(d) {
+    const edu = EDUCATIONAL_CONTENT[d.id] || EDUCATIONAL_CONTENT.overview;
+    return `
+      <div class="education-section">
+        <h4>📚 ${edu.title}</h4>
+        <ul class="education-list">
+          ${edu.facts.map((f) => `<li>${f}</li>`).join("")}
+        </ul>
+      </div>
     `;
   }
 
