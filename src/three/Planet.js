@@ -69,9 +69,11 @@ export class Planet {
   }
 
   _loadPlanetTexture(mesh) {
+    const file = this.data.textureFile || `${this.data.id}.jpg`;
     this.textureLoader.load(
-      `textures/${this.data.id}.jpg`,
+      `textures/${file}`,
       (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
         this.textures.push(texture);
         mesh.material.map = texture;
         mesh.material.needsUpdate = true;

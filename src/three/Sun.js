@@ -47,8 +47,9 @@ export class Sun {
 
   _loadSurfaceTexture() {
     this.textureLoader.load(
-      "textures/sun.jpg",
+      "textures/2k_sun.jpg",
       (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
         this.textures.push(texture);
         this.mesh.material.map = texture;
         this.mesh.material.needsUpdate = true;
