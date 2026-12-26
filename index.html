@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solaris 3D — Interactive Solar System Explorer</title>
+    <meta name="description" content="An immersive 3D solar system explorer built with Three.js" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-content">
+        <div class="loading-logo">SOLARIS 3D</div>
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loading-text">Initializing universe...</div>
+        <div class="loading-progress-container">
+          <div class="loading-progress-bar" id="loading-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WebGL fallback -->
+    <div id="webgl-fallback" class="webgl-fallback hidden">
+      <div class="fallback-content">
+        <h1>WebGL Not Supported</h1>
+        <p>
+          Your browser or device does not support WebGL, which is required to
+          run Solaris 3D. Please try a modern browser with WebGL enabled.
+        </p>
+        <button class="btn btn-primary" id="reload-btn">Reload Page</button>
+      </div>
+    </div>
+
+    <div id="app">
+      <!-- Top Navigation -->
+      <nav class="navbar" id="navbar">
+        <div class="nav-brand">
+          <div class="nav-logo">S</div>
+          <div class="nav-title">SOLARIS 3D</div>
+          <div class="nav-subtitle">Solar System Explorer</div>
+        </div>
+        <div class="nav-controls">
+          <button class="nav-btn icon-btn" id="sound-toggle" title="Toggle Sound">
+            <span class="icon">🔊</span>
+            <span class="label">Sound</span>
+          </button>
+          <button class="nav-btn icon-btn" id="fullscreen-toggle" title="Fullscreen">
+            <span class="icon">⛶</span>
+            <span class="label">Fullscreen</span>
+          </button>
+          <button class="nav-btn icon-btn" id="tour-toggle" title="Guided Tour">
+            <span class="icon">🎯</span>
+            <span class="label">Tour</span>
+          </button>
+          <button class="nav-btn icon-btn" id="cinematic-toggle" title="Cinematic Mode">
+            <span class="icon">🎬</span>
+            <span class="label">Cinematic</span>
+          </button>
+          <button class="nav-btn icon-btn" id="compare-toggle" title="Compare Mode">
+            <span class="icon">🔀</span>
+            <span class="label">Compare</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Main Container -->
+      <main class="main-container">
+        <!-- 3D Canvas (background layer) -->
+        <div id="canvas-container" class="canvas-container"></div>
+
+        <!-- Left Panel: Planet Navigation -->
+        <aside class="left-panel" id="left-panel">
+          <div class="panel-header">
+            <h2>Explore</h2>
+            <div class="search-container">
+              <input
+                type="text"
+                id="planet-search"
+                placeholder="Search planet..."
+                class="search-input"
+              />
+              <button class="search-btn" id="search-clear" title="Clear">✕</button>
+            </div>
+          </div>
+          <div class="planet-list" id="planet-list">
+            <!-- Planet navigation items injected here -->
+          </div>
+          <div class="nav-footer">
+            <button class="btn btn-outline" id="prev-planet" title="Previous Planet">
+              ◀ Previous
+            </button>
+            <button class="btn btn-outline" id="next-planet" title="Next Planet">
+              Next ▶
+            </button>
+          </div>
+        </aside>
+
+        <!-- Right Panel: Planet Information -->
+        <aside class="right-panel" id="right-panel">
+          <div class="panel-header">
+            <h2>Astronomical Data</h2>
+            <div class="panel-actions">
+              <button class="icon-btn" id="info-close" title="Close Info">✕</button>
+            </div>
+          </div>
+          <div id="planet-info" class="planet-info empty-state">
+            <div class="empty-icon">🪐</div>
+            <h3>Select a Planet</h3>
+            <p>
+              Click on any planet in the 3D view or use the navigation panel to
+              view detailed astronomical information.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Bottom Panel: Simulation Controls -->
+        <footer class="bottom-toolbar" id="bottom-toolbar">
+          <div class="control-group">
+            <button class="btn btn-primary" id="play-pause-btn">
+              <span class="btn-icon">⏸</span>
+              <span class="btn-label">Pause</span>
+            </button>
+            <button class="btn btn-outline" id="reset-speed-btn" title="Reset Speed">
+              Normal Speed
+            </button>
+          </div>
+          <div class="control-group speed-group">
+            <label class="speed-label">Speed</label>
+            <input
+              type="range"
+              id="sim-speed"
+              min="0"
+              max="5"
+              step="0.1"
+              value="1"
+              class="speed-slider"
+            />
+            <span id="speed-value" class="speed-value">1x</span>
+          </div>
+          <div class="control-group toggle-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-orbits" checked />
+              Orbits
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-labels" checked />
+              Labels
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-stars" checked />
+              Stars
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-info" checked />
+              Info Panels
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-education" />
+              Education Mode
+            </label>
+          </div>
+          <div class="control-group reset-group">
+            <button class="btn btn-outline" id="reset-camera-btn" title="Reset Camera">
+              ↺ Reset Camera
+            </button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

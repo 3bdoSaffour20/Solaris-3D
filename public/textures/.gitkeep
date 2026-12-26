@@ -1,0 +1,3 @@
+# Placeholder textures folder.
+# Surface textures (e.g. sun.jpg, earth.jpg) can be dropped in here; they are loaded via TextureLoader.
+# When no image file exists, Sun.js and Planet.js fall back to generated data textures.
