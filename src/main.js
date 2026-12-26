@@ -31,7 +31,8 @@ class App {
     this.comparisonMode = false;
 
     this.isPlaying = true;
-    this.lastTime = performance.now();
+    this.timer = new THREE.Timer();
+    this.timer.connect(document);
 
     this._checkWebGL();
     this._init();
@@ -107,8 +108,8 @@ class App {
     this.loadingScreen.hide();
 
     // Start animation loop
-    this.lastTime = performance.now();
-    this._animate();
+    this.timer.update(); // prime the timer so the first delta is sane
+    this.solarSystem.renderer.setAnimationLoop(() => this._animate());
   }
 
   _tick(ms) {
@@ -338,12 +339,8 @@ class App {
   }
 
   _animate() {
-    requestAnimationFrame(() => this._animate());
-
-    const now = performance.now();
-    let deltaTime = (now - this.lastTime) / 1000;
-    this.lastTime = now;
-    deltaTime = Math.min(deltaTime, 0.1);
+    this.timer.update();
+    const deltaTime = Math.min(this.timer.getDelta(), 0.1);
 
     if (this.solarSystem) {
       this.solarSystem.update(deltaTime);
